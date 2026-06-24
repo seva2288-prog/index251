@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <title>90+ Трекер Pro v3.0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0d1117;
+            color: #e6edf3;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 12px;
+            min-height: 100vh;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0 16px 0;
+            border-bottom: 1px solid #21262d;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f0883e, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header .time {
+            font-size: 14px;
+            color: #8b949e;
+        }
+        .version-badge {
+            font-size: 10px;
+            background: #21262d;
+            padding: 2px 10px;
+            border-radius: 20px;
+            color: #8b949e;
+            margin-left: 8px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin: 12px 0 8px 0;
+            border-bottom: 1px solid #21262d;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #8b949e;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+        }
+        .tab-btn:hover {
+            color: #e6edf3;
+        }
+        .tab-btn.active {
+            color: #f0883e;
+            border-bottom-color: #f0883e;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        .status-bar {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 12px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .status-bar .info {
+            font-size: 13px;
+            color: #8b949e;
+        }
+        .status-bar .info strong {
+            color: #e6edf3;
+        }
+        .status-bar .accuracy-badge {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 4px 14px;
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .status-bar .accuracy-badge .good {
+            color: #3fb950;
+        }
+        .status-bar .accuracy-badge .mid {
+            color: #f0883e;
+        }
+        .status-bar .accuracy-badge .bad {
+            color: #ff6b6b;
+        }
+
+        .btn-refresh {
+            background: #21262d;
+            border: 1px solid #30363d;
+            color: #e6edf3;
+            padding: 6px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+        .btn-refresh:hover {
+            background: #30363d;
+        }
+        .btn-refresh:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin: 12px 0;
+            border-radius: 12px;
+            border: 1px solid #21262d;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            min-width: 1050px;
+        }
+        thead {
+            background: #161b22;
+        }
+        th {
+            padding: 8px 6px;
+            text-align: left;
+            font-weight: 600;
+            color: #8b949e;
+            border-bottom: 2px solid #21262d;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+        td {
+            padding: 6px;
+            border-bottom: 1px solid #21262d;
+            vertical-align: middle;
+        }
+        tr:hover td {
+            background: #161b22;
+        }
+        tr.prob-high td {
+            background: rgba(50, 255, 50, 0.06);
+            border-left: 3px solid #3fb950;
+        }
+        tr.value-high td {
+            background: rgba(255, 200, 50, 0.06);
+            border-left: 3px solid #f0883e;
+        }
+        tr.human-factor td {
+            border-left: 3px solid #8b5cf6;
+        }
+
+        .input-mini {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            color: #e6edf3;
+            padding: 3px 5px;
+            border-radius: 4px;
+            width: 45px;
+            font-size: 12px;
+            text-align: center;
+        }
+        .input-mini:focus {
+            outline: none;
+            border-color: #f0883e;
+        }
+        .input-mini.wide {
+            width: 55px;
+        }
+        .input-mini.kef {
+            width: 50px;
+            border-color: #f0883e44;
+        }
+        .input-mini.kef:focus {
+            border-color: #f0883e;
+        }
+
+        /* Человеческий фактор - переключатели в таблице */
+        .human-toggle {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            justify-content: center;
+        }
+        .human-toggle .toggle-btn {
+            background: #21262d;
+            border: 1px solid #30363d;
+            color: #8b949e;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 9px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 600;
+        }
+        .human-toggle .toggle-btn:hover {
+            background: #30363d;
+        }
+        .human-toggle .toggle-btn.active {
+            background: #8b5cf6;
+            border-color: #8b5cf6;
+            color: #fff;
+        }
+        .human-toggle .toggle-btn.active.positive {
+            background: #3fb950;
+            border-color: #3fb950;
+        }
+        .human-toggle .toggle-btn.active.negative {
+            background: #ff6b6b;
+            border-color: #ff6b6b;
+        }
+
+        .badge-status {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .badge-live {
+            background: rgba(50, 255, 50, 0.15);
+            color: #3fb950;
+        }
+        .badge-scheduled {
+            background: rgba(255, 200, 50, 0.15);
+            color: #f0883e;
+        }
+        .badge-finished {
+            background: rgba(255, 50, 50, 0.1);
+            color: #484f58;
+        }
+        .badge-green {
+            background: rgba(50, 255, 50, 0.15);
+            color: #3fb950;
+        }
+        .badge-red {
+            background: rgba(255, 50, 50, 0.2);
+            color: #ff6b6b;
+        }
+        .badge-human {
+            background: rgba(139, 92, 246, 0.2);
+            color: #8b5cf6;
+        }
+
+        .prob-bar {
+            height: 3px;
+            border-radius: 3px;
+            background: #21262d;
+            margin-top: 2px;
+            overflow: hidden;
+            width: 50px;
+        }
+        .prob-fill {
+            height: 100%;
+            transition: width 0.5s;
+        }
+        .prob-fill-green {
+            background: #3fb950;
+        }
+        .prob-fill-red {
+            background: #ff6b6b;
+        }
+        .prob-fill-human {
+            background: #8b5cf6;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .block {
+            border-radius: 16px;
+            padding: 16px 12px;
+            min-height: 80px;
+            border: 1px solid #21262d;
+        }
+        .block-red {
+            background: rgba(255, 50, 50, 0.06);
+            border-color: rgba(255, 50, 50, 0.3);
+        }
+        .block-green {
+            background: rgba(50, 255, 50, 0.06);
+            border-color: rgba(50, 255, 50, 0.3);
+        }
+        .block-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .block-red .block-title {
+            color: #ff6b6b;
+        }
+        .block-green .block-title {
+            color: #3fb950;
+        }
+
+        .match-card {
+            background: #161b22;
+            border-radius: 12px;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            border: 1px solid #21262d;
+            font-size: 12px;
+        }
+        .match-card .teams {
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+        .match-card .score {
+            font-size: 16px;
+            font-weight: 700;
+            text-align: center;
+            margin: 2px 0;
+        }
+        .match-card .mini-stats {
+            font-size: 10px;
+            color: #8b949e;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 3px;
+        }
+
+        .empty {
+            color: #484f58;
+            font-size: 13px;
+            text-align: center;
+            padding: 16px 0;
+        }
+        .flash {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .stats-card {
+            background: #161b22;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 14px;
+        }
+        .stats-card h4 {
+            font-size: 12px;
+            color: #8b949e;
+            margin-bottom: 6px;
+            border-bottom: 1px solid #21262d;
+            padding-bottom: 4px;
+        }
+        .stats-card .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            font-size: 12px;
+            border-bottom: 1px solid #21262d44;
+        }
+        .stats-card .stat-item:last-child {
+            border-bottom: none;
+        }
+        .stats-card .stat-value {
+            font-weight: 600;
+        }
+        .stat-green {
+            color: #3fb950;
+        }
+        .stat-red {
+            color: #ff6b6b;
+        }
+        .stat-gold {
+            color: #f0883e;
+        }
+        .stat-human {
+            color: #8b5cf6;
+        }
+
+        .chart-bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 2px 0;
+        }
+        .chart-bar-label {
+            font-size: 11px;
+            color: #8b949e;
+            width: 60px;
+            flex-shrink: 0;
+            text-align: right;
+        }
+        .chart-bar-track {
+            flex: 1;
+            height: 14px;
+            background: #21262d;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        .chart-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.8s;
+            background: linear-gradient(90deg, #3fb950, #f0883e);
+        }
+        .chart-bar-value {
+            font-size: 10px;
+            color: #8b949e;
+            width: 40px;
+            flex-shrink: 0;
+        }
+
+        .history-table {
+            width: 100%;
+            font-size: 11px;
+            border-collapse: collapse;
+            margin-top: 6px;
+        }
+        .history-table th {
+            background: #0d1117;
+            padding: 4px 6px;
+            text-align: left;
+            font-size: 9px;
+            color: #484f58;
+            border-bottom: 1px solid #21262d;
+        }
+        .history-table td {
+            padding: 4px 6px;
+            border-bottom: 1px solid #21262d44;
+        }
+        .history-table .hit {
+            color: #3fb950;
+        }
+        .history-table .miss {
+            color: #ff6b6b;
+        }
+
+        .top3-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin: 12px 0;
+        }
+        .top3-card {
+            background: #161b22;
+            border: 2px solid #21262d;
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .top3-card.gold {
+            border-color: #f0883e;
+            background: rgba(255, 200, 50, 0.05);
+        }
+        .top3-card.silver {
+            border-color: #8b949e;
+        }
+        .top3-card.bronze {
+            border-color: #cd7f32;
+        }
+        .top3-card .place {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .top3-card .teams {
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .top3-card .info {
+            font-size: 12px;
+            color: #8b949e;
+            margin: 4px 0;
+        }
+        .top3-card .prob {
+            font-size: 28px;
+            font-weight: 700;
+            color: #3fb950;
+        }
+        .top3-card .kef {
+            font-size: 18px;
+            color: #f0883e;
+            font-weight: 700;
+        }
+        .top3-card .ev {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .top3-card .ev.positive {
+            color: #3fb950;
+        }
+        .top3-card .ev.negative {
+            color: #ff6b6b;
+        }
+
+        .error-analysis {
+            background: #161b22;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+        .error-analysis h4 {
+            color: #8b949e;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        .error-analysis .error-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 12px;
+            border-bottom: 1px solid #21262d44;
+        }
+        .error-analysis .error-item:last-child {
+            border-bottom: none;
+        }
+
+        .human-factors-panel {
+            background: #161b22;
+            border: 1px solid #8b5cf644;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 12px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .human-factors-panel .label {
+            font-size: 12px;
+            color: #8b949e;
+            font-weight: 600;
+        }
+        .human-factors-panel .factor-btn {
+            background: #21262d;
+            border: 1px solid #30363d;
+            color: #8b949e;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 600;
+        }
+        .human-factors-panel .factor-btn:hover {
+            background: #30363d;
+        }
+        .human-factors-panel .factor-btn.active {
+            border-color: #8b5cf6;
+            color: #8b5cf6;
+        }
+        .human-factors-panel .factor-btn.active.positive {
+            border-color: #3fb950;
+            color: #3fb950;
+            background: rgba(50, 255, 50, 0.1);
+        }
+        .human-factors-panel .factor-btn.active.negative {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+            background: rgba(255, 50, 50, 0.1);
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 11px;
+            color: #484f58;
+            margin-top: 20px;
+            padding: 12px 0;
+            border-top: 1px solid #21262d;
+        }
+
+        @media (max-width: 700px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .top3-grid {
+                grid-template-columns: 1fr;
+            }
+            table {
+                font-size: 11px;
+                min-width: 800px;
+            }
+            .input-mini {
+                width: 35px;
+                font-size: 11px;
+            }
+            .input-mini.wide {
+                width: 45px;
+            }
+            .input-mini.kef {
+                width: 42px;
+            }
+            .human-toggle .toggle-btn {
+                font-size: 8px;
+                padding: 1px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>⚡ 90+ Трекер Pro <span class="version-badge">v3.0</span></h1>
+        <span class="time" id="clock">--:--:--</span>
+    </div>
+
+    <!-- ВКЛАДКИ -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="tab1">📋 Матчи</button>
+        <button class="tab-btn" data-tab="tab2">🏆 Топ-3 ставки</button>
+        <button class="tab-btn" data-tab="tab3">📊 Аналитика</button>
+    </div>
+
+    <!-- ===== ВКЛАДКА 1: МАТЧИ ===== -->
+    <div class="tab-content active" id="tab1">
+        <div class="status-bar">
+            <span class="info">
+                📡 Матчей: <strong id="matchCount">0</strong> ·
+                🟢 ГОЛ: <strong id="greenCount">0</strong> ·
+                🔴 НЕТ: <strong id="redCount">0</strong> ·
+                💰 EV+: <strong id="valueCount">0</strong>
+            </span>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div class="accuracy-badge" id="accuracyBadge">
+                    📊 Точность (7д): <span id="accuracy7d">0%</span>
+                </div>
+                <button class="btn-refresh" id="refreshBtn" onclick="fetchAndMerge()">🔄 Обновить API</button>
+            </div>
+        </div>
+
+        <!-- ПАНЕЛЬ ЧЕЛОВЕЧЕСКОГО ФАКТОРА -->
+        <div class="human-factors-panel">
+            <span class="label">🧠 Человеческий фактор:</span>
+            <button class="factor-btn" data-factor="psychology" onclick="toggleHumanFactor('psychology')">😰 Психология</button>
+            <button class="factor-btn" data-factor="fatigue" onclick="toggleHumanFactor('fatigue')">😩 Усталость</button>
+            <button class="factor-btn" data-factor="referee" onclick="toggleHumanFactor('referee')">👨‍⚖️ Судья</button>
+            <button class="factor-btn" data-factor="weather" onclick="toggleHumanFactor('weather')">🌧️ Погода</button>
+            <button class="factor-btn" data-factor="motivation" onclick="toggleHumanFactor('motivation')">🔥 Мотивация</button>
+            <button class="factor-btn" data-factor="derby" onclick="toggleHumanFactor('derby')">⚔️ Дерби</button>
+            <span style="font-size:10px;color:#484f58;margin-left:4px;">(активные факторы в таблице)</span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Команды</th>
+                        <th style="text-align:center;">Счёт</th>
+                        <th style="text-align:center;">⏱️</th>
+                        <th style="text-align:center;">Статус</th>
+                        <th style="text-align:center;">🔄</th>
+                        <th style="text-align:center;">🚩</th>
+                        <th style="text-align:center;">🎯</th>
+                        <th style="text-align:center;">Кэф</th>
+                        <th style="text-align:center;">🧠</th>
+                        <th style="text-align:center;">Вероятность</th>
+                        <th style="text-align:center;">EV</th>
+                        <th style="text-align:center;">Решение</th>
+                        <th style="text-align:center;">⚠️</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr><td colspan="13" style="text-align:center;color:#484f58;padding:30px 0;">Загрузка...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="grid">
+            <div class="block block-red">
+                <div class="block-title">🛑 НЕТ ГОЛА</div>
+                <div id="redList"><div class="empty">Нет матчей</div></div>
+            </div>
+            <div class="block block-green">
+                <div class="block-title">⚡ ГОЛ БУДЕТ</div>
+                <div id="greenList"><div class="empty">Нет матчей</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ВКЛАДКА 2: ТОП-3 ===== -->
+    <div class="tab-content" id="tab2">
+        <h3 style="color:#8b949e;font-size:14px;margin:8px 0 4px 0;">🏆 Топ-3 ставки на сегодня</h3>
+        <p style="color:#484f58;font-size:12px;margin-bottom:8px;">Основано на вероятности и введённом коэффициенте (EV > 0)</p>
+        <div class="top3-grid" id="top3Container">
+            <div class="empty" style="grid-column:1/-1;">Нет матчей с положительным EV</div>
+        </div>
+        <div style="margin-top:12px;">
+            <h4 style="color:#8b949e;font-size:13px;">📈 Все матчи с EV > 0</h4>
+            <div class="table-wrap">
+                <table style="min-width:700px;">
+                    <thead>
+                        <tr>
+                            <th>Команды</th>
+                            <th>Счёт</th>
+                            <th>Мин.</th>
+                            <th>Вероятность</th>
+                            <th>Кэф</th>
+                            <th>EV</th>
+                            <th>Решение</th>
+                            <th>🧠</th>
+                        </tr>
+                    </thead>
+                    <tbody id="valueTableBody">
+                        <tr><td colspan="8" style="text-align:center;color:#484f58;padding:16px 0;">Нет матчей с EV > 0</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ВКЛАДКА 3: АНАЛИТИКА ===== -->
+    <div class="tab-content" id="tab3">
+        <div class="stats-grid">
+            <div class="stats-card">
+                <h4>📈 Общая статистика</h4>
+                <div class="stat-item"><span>Всего матчей</span><span class="stat-value" id="totalTracked">0</span></div>
+                <div class="stat-item"><span>✅ ГОЛ сбылся</span><span class="stat-value stat-green" id="hits">0</span></div>
+                <div class="stat-item"><span>❌ ГОЛ не сбылся</span><span class="stat-value stat-red" id="misses">0</span></div>
+                <div class="stat-item"><span>🎯 Точность (всего)</span><span class="stat-value stat-gold" id="accuracyTotal">0%</span></div>
+                <div class="stat-item"><span>📊 Точность (7 дней)</span><span class="stat-value stat-gold" id="accuracy7dDetail">0%</span></div>
+                <div class="stat-item"><span>🧠 С учётом человеческого фактора</span><span class="stat-value stat-human" id="accuracyHuman">0%</span></div>
+                <div class="stat-item"><span>💰 Средний EV</span><span class="stat-value stat-gold" id="avgEv">0%</span></div>
+            </div>
+            <div class="stats-card">
+                <h4>📊 Распределение вероятностей</h4>
+                <div id="probChart"><div class="empty">Нет данных</div></div>
+            </div>
+            <div class="stats-card">
+                <h4>🏆 Топ-команды (голы 90+)</h4>
+                <div id="topTeams"><div class="empty">Нет данных</div></div>
+            </div>
+        </div>
+
+        <div class="error-analysis" id="errorAnalysis">
+            <h4>🔍 Анализ ошибок формулы</h4>
+            <div id="errorList"><div class="empty">Нет ошибок для анализа</div></div>
+        </div>
+
+        <div style="margin-top:16px;">
+            <h4 style="color:#8b949e;font-size:13px;margin-bottom:6px;">📈 Тренд точности по дням</h4>
+            <div id="trendChart"><div class="empty">Нет данных</div></div>
+        </div>
+
+        <div style="margin-top:16px;">
+            <h4 style="color:#8b949e;font-size:13px;margin-bottom:6px;">📜 История матчей</h4>
+            <div class="table-wrap">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Команды</th>
+                            <th>Счёт</th>
+                            <th>Мин.</th>
+                            <th>🔄</th>
+                            <th>🚩</th>
+                            <th>🎯</th>
+                            <th>Кэф</th>
+                            <th>EV</th>
+                            <th>🧠</th>
+                            <th>Предсказание</th>
+                            <th>Результат</th>
+                            <th>⚠️</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody">
+                        <tr><td colspan="12" style="text-align:center;color:#484f58;padding:16px 0;">История пуста</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn-refresh" onclick="clearHistory()" style="margin-top:8px;">🗑️ Очистить историю</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        Pro v3.0 · Человеческий фактор · Формула + интуиция · Данные сохраняются
+    </div>
+
+    <script>
+        // ========================================
+        // API КЛЮЧ
+        // ========================================
+        const API_KEY = '9ec6d6fe53864e81b6ca7f802926e838';
+
+        // ========================================
+        // ХРАНИЛИЩЕ
+        // ========================================
+        let matches = [];
+        let history = [];
+        let humanFactors = {};
+
+        function loadSaved() {
+            try {
+                const saved = localStorage.getItem('matchesDataProV3');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    matches = parsed.matches || [];
+                    history = parsed.history || [];
+                    humanFactors = parsed.humanFactors || {};
+                }
+            } catch (e) { console.warn('Load error', e); }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem('matchesDataProV3', JSON.stringify({ matches, history, humanFactors }));
+            } catch (e) { console.warn('Save error', e); }
+        }
+
+        // ========================================
+        // ЧЕЛОВЕЧЕСКИЙ ФАКТОР - ПЕРЕКЛЮЧАТЕЛИ
+        // ========================================
+        function toggleHumanFactor(factor) {
+            if (humanFactors[factor]) {
+                delete humanFactors[factor];
+            } else {
+                humanFactors[factor] = true;
+            }
+            saveData();
+            render();
+            updateHumanButtons();
+        }
+
+        function updateHumanButtons() {
+            document.querySelectorAll('.factor-btn').forEach(btn => {
+                const factor = btn.dataset.factor;
+                if (humanFactors[factor]) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        // ========================================
+        // РАСЧЁТ ВЛИЯНИЯ ЧЕЛОВЕЧЕСКОГО ФАКТОРА
+        // ========================================
+        function applyHumanFactors(prob, match) {
+            let adjustedProb = prob;
+            let activeFactors = [];
+
+            for (const factor of Object.keys(humanFactors)) {
+                switch (factor) {
+                    case 'psychology':
+                        // Команда в депрессии после пропущенного гола
+                        if (match.homeScore > match.awayScore) {
+                            adjustedProb -= 10; // проигрывающая команда "поплыла"
+                            activeFactors.push('😰 Психология');
+                        }
+                        break;
+                    case 'fatigue':
+                        // Усталость защитников = больше голов
+                        adjustedProb += 8;
+                        activeFactors.push('😩 Усталость');
+                        break;
+                    case 'referee':
+                        // Либеральный судья = больше борьбы = больше голов
+                        adjustedProb += 5;
+                        activeFactors.push('👨‍⚖️ Судья');
+                        break;
+                    case 'weather':
+                        // Плохая погода = меньше голов
+                        adjustedProb -= 10;
+                        activeFactors.push('🌧️ Погода');
+                        break;
+                    case 'motivation':
+                        // Высокая мотивация = больше голов
+                        adjustedProb += 12;
+                        activeFactors.push('🔥 Мотивация');
+                        break;
+                    case 'derby':
+                        // Дерби = непредсказуемо, но часто голы
+                        adjustedProb += 5;
+                        activeFactors.push('⚔️ Дерби');
+                        break;
+                }
+            }
+
+            return {
+                prob: Math.min(95, Math.max(5, Math.round(adjustedProb))),
+                factors: activeFactors
+            };
+        }
+
+        // ========================================
+        // ЗАГРУЗКА ИЗ API
+        // ========================================
+        async function fetchAPIMatches() {
+            try {
+                const url = 'https://api.football-data.org/v4/matches?dateFrom=2026-06-24&dateTo=2026-06-24';
+                const resp = await fetch(url, {
+                    headers: { 'X-Auth-Token': API_KEY }
+                });
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const data = await resp.json();
+                return data.matches || [];
+            } catch (err) {
+                console.error('API Error:', err);
+                return [];
+            }
+        }
+
+        // ========================================
+        // ФОРМУЛА EIS v2.0
+        // ========================================
+        function calculateEIS(match) {
+            const homeScore = match.homeScore || 0;
+            const awayScore = match.awayScore || 0;
+            const diff = Math.abs(homeScore - awayScore);
+            const minute = match.minute || 45;
+            const subs = match.substitutions ?? 0;
+            const offsides = match.offsides ?? 0;
+            const shots = match.shotsOnTarget ?? 0;
+
+            let warning = '';
+
+            if (shots === 0 && minute > 80) {
+                warning = '⚠️ Нет ударов в створ!';
+                return {
+                    prob: 8,
+                    willGoal: false,
+                    ev: -1,
+                    evPercent: -100,
+                    isValue: false,
+                    warning: warning
+                };
+            }
+
+            if (shots < 2 && minute > 85) {
+                warning = '⚠️ Мало ударов (' + shots + ')';
+                const prob = 20;
+                return {
+                    prob: prob,
+                    willGoal: prob > 55,
+                    ev: 0,
+                    evPercent: 0,
+                    isValue: false,
+                    warning: warning
+                };
+            }
+
+            let scoreFactor = 0;
+            if (diff === 0) scoreFactor = 2.0;
+            else if (diff === 1) scoreFactor = 1.0;
+            else scoreFactor = 0.1;
+
+            let timeFactor = 0;
+            if (minute >= 90) timeFactor = 2.5;
+            else if (minute >= 80) timeFactor = 1.5;
+            else if (minute >= 70) timeFactor = 0.5;
+            else timeFactor = 0.1;
+
+            let offsidePenalty = 0;
+            if (offsides > 3) offsidePenalty = -1.5;
+            if (offsides > 5) offsidePenalty = -3.0;
+
+            let shotBonus = shots * 0.5;
+            let statsFactor = (subs / 2) + shotBonus + offsidePenalty;
+            let eis = (scoreFactor * 1.5) + timeFactor + statsFactor;
+            let prob = Math.min(95, Math.max(5, eis * 18));
+
+            if (shots < 3 && minute > 80) {
+                prob = prob * 0.5;
+                if (shots < 2) warning = '⚠️ Мало ударов (' + shots + ')';
+            }
+
+            prob = Math.round(prob);
+
+            // Применяем человеческий фактор
+            const humanResult = applyHumanFactors(prob, match);
+            const finalProb = humanResult.prob;
+            const willGoal = finalProb > 55;
+
+            const kef = match.kef || 0;
+            let ev = 0;
+            let evPercent = 0;
+            if (kef > 0 && willGoal) {
+                ev = (finalProb / 100) * kef - 1;
+                evPercent = Math.round(((finalProb / 100) * kef - 1) * 100);
+            }
+
+            return {
+                prob: finalProb,
+                willGoal: willGoal,
+                ev: ev,
+                evPercent: evPercent,
+                isValue: ev > 0 && willGoal,
+                warning: warning,
+                humanFactors: humanResult.factors,
+                baseProb: prob
+            };
+        }
+
+        // ========================================
+        // РАСЧЁТ ТОЧНОСТИ
+        // ========================================
+        function getAccuracy7d() {
+            const now = new Date();
+            const sevenDaysAgo = new Date(now);
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+            let total = 0,
+                correct = 0;
+            for (const h of history) {
+                const date = new Date(h.timestamp);
+                if (date >= sevenDaysAgo) {
+                    total++;
+                    if (h.predicted === h.actual) correct++;
+                }
+            }
+            return { total, correct, accuracy: total > 0 ? Math.round((correct / total) * 100) : 0 };
+        }
+
+        // ========================================
+        // ОБНОВЛЕНИЕ
+        // ========================================
+        async function fetchAndMerge() {
+            const btn = document.getElementById('refreshBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Загрузка...';
+
+            const apiMatches = await fetchAPIMatches();
+            const apiIds = new Set(apiMatches.map(m => m.id));
+
+            const manualData = {};
+            for (const m of matches) {
+                manualData[m.id] = {
+                    substitutions: m.substitutions,
+                    offsides: m.offsides,
+                    shotsOnTarget: m.shotsOnTarget,
+                    kef: m.kef,
+                    _logged: m._logged
+                };
+            }
+
+            matches = matches.filter(m => apiIds.has(m.id));
+
+            for (const api of apiMatches) {
+                const status = api.status || 'SCHEDULED';
+                const manual = manualData[api.id] || {};
+
+                const base = {
+                    id: api.id,
+                    home: api.homeTeam?.name || 'Unknown',
+                    away: api.awayTeam?.name || 'Unknown',
+                    homeScore: api.score?.fullTime?.home ?? 0,
+                    awayScore: api.score?.fullTime?.away ?? 0,
+                    minute: parseInt(api.minute) || 45,
+                    status: status,
+                    substitutions: manual.substitutions ?? 0,
+                    offsides: manual.offsides ?? 0,
+                    shotsOnTarget: manual.shotsOnTarget ?? 0,
+                    kef: manual.kef ?? 0,
+                    _logged: manual._logged || false
+                };
+
+                const idx = matches.findIndex(m => m.id === api.id);
+                if (idx >= 0) {
+                    matches[idx].home = base.home;
+                    matches[idx].away = base.away;
+                    matches[idx].homeScore = base.homeScore;
+                    matches[idx].awayScore = base.awayScore;
+                    matches[idx].minute = base.minute;
+                    matches[idx].status = base.status;
+                } else {
+                    matches.push(base);
+                }
+            }
+
+            checkFinishedMatches();
+            matches.sort((a, b) => {
+                const order = { 'LIVE': 0, 'IN_PLAY': 0, 'PAUSED': 1, 'SCHEDULED': 2, 'FINISHED': 3, 'COMPLETED': 3 };
+                const diff = (order[a.status] || 2) - (order[b.status] || 2);
+                if (diff !== 0) return diff;
+                return b.minute - a.minute;
+            });
+
+            saveData();
+            render();
+            btn.disabled = false;
+            btn.textContent = '🔄 Обновить API';
+        }
+
+        // ========================================
+        // ПРОВЕРКА ЗАВЕРШЁННЫХ
+        // ========================================
+        function checkFinishedMatches() {
+            for (const m of matches) {
+                if ((m.status === 'FINISHED' || m.status === 'COMPLETED') && !m._logged) {
+                    m._logged = true;
+                    const result = calculateEIS(m);
+                    const actualGoal = (m.homeScore !== 0 || m.awayScore !== 0);
+                    history.push({
+                        id: m.id,
+                        home: m.home,
+                        away: m.away,
+                        homeScore: m.homeScore,
+                        awayScore: m.awayScore,
+                        minute: m.minute,
+                        substitutions: m.substitutions || 0,
+                        offsides: m.offsides || 0,
+                        shotsOnTarget: m.shotsOnTarget || 0,
+                        kef: m.kef || 0,
+                        ev: result.evPercent || 0,
+                        predicted: result.willGoal ? 'ГОЛ' : 'НЕТ',
+                        actual: actualGoal ? 'ГОЛ' : 'НЕТ',
+                        warning: result.warning || '',
+                        humanFactors: result.humanFactors.join(', '),
+                        baseProb: result.baseProb || 0,
+                        finalProb: result.prob || 0,
+                        timestamp: new Date().toLocaleString()
+                    });
+                    saveData();
+                }
+            }
+        }
+
+        // ========================================
+        // РУЧНОЕ ИЗМЕНЕНИЕ
+        // ========================================
+        function updateMatchField(id, field, value) {
+            const match = matches.find(m => m.id === id);
+            if (!match) return;
+            let num = parseFloat(value);
+            if (isNaN(num)) num = 0;
+            if (num < 0) num = 0;
+            if (field === 'kef' && num < 1) num = 1;
+            match[field] = num;
+            saveData();
+            render();
+        }
+
+        // ========================================
+        // РЕНДЕР
+        // ========================================
+        function render() {
+            const tbody = document.getElementById('tableBody');
+            const redContainer = document.getElementById('redList');
+            const greenContainer = document.getElementById('greenList');
+
+            let tableHtml = '';
+            let redHtml = '';
+            let greenHtml = '';
+            let greenCount = 0;
+            let redCount = 0;
+            let valueCount = 0;
+
+            const liveMatches = matches.filter(m => m.status === 'LIVE' || m.status === 'IN_PLAY' || m.status === 'PAUSED');
+            const liveIds = new Set(liveMatches.map(m => m.id));
+            const valueMatches = [];
+
+            const acc7d = getAccuracy7d();
+            const badge = document.getElementById('accuracyBadge');
+            const span = document.getElementById('accuracy7d');
+            span.textContent = acc7d.accuracy + '%';
+            badge.className = 'accuracy-badge';
+            if (acc7d.accuracy >= 70) {
+                badge.classList.add('good');
+                span.style.color = '#3fb950';
+            } else if (acc7d.accuracy >= 55) {
+                badge.classList.add('mid');
+                span.style.color = '#f0883e';
+            } else {
+                badge.classList.add('bad');
+                span.style.color = '#ff6b6b';
+            }
+
+            updateHumanButtons();
+
+            for (const m of matches) {
+                const result = calculateEIS(m);
+                const isHighProb = result.prob >= 70;
+                const isValue = result.isValue && (m.status === 'LIVE' || m.status === 'IN_PLAY' || m.status === 'PAUSED');
+                const hasWarning = result.warning && result.warning.length > 0;
+                const hasHumanFactors = result.humanFactors && result.humanFactors.length > 0;
+
+                let statusBadge = '';
+                if (m.status === 'LIVE' || m.status === 'IN_PLAY') statusBadge = '<span class="badge-status badge-live">🔴 LIVE</span>';
+                else if (m.status === 'PAUSED') statusBadge = '<span class="badge-status badge-live">⏸️ PAUSED</span>';
+                else if (m.status === 'SCHEDULED') statusBadge = '<span class="badge-status badge-scheduled">⏳</span>';
+                else if (m.status === 'FINISHED' || m.status === 'COMPLETED') statusBadge =
+                    '<span class="badge-status badge-finished">✅</span>';
+                else statusBadge = `<span class="badge-status">${m.status}</span>`;
+
+                const decision = result.willGoal ? '🟢 ГОЛ' : '🔴 НЕТ';
+                const decisionClass = result.willGoal ? 'badge-green' : 'badge-red';
+                const probFill = result.willGoal ? 'prob-fill-green' : 'prob-fill-red';
+
+                const rowClass = isHighProb ? 'prob-high' : '';
+                const valueClass = isValue ? 'value-high' : '';
+                const humanClass = hasHumanFactors ? 'human-factor' : '';
+
+                let evDisplay = '—';
+                let evColor = '';
+                if (m.kef > 0 && result.willGoal) {
+                    evDisplay = result.evPercent + '%';
+                    evColor = result.evPercent > 0 ? 'stat-green' : 'stat-red';
+                }
+
+                const warningDisplay = result.warning || '';
+                const humanDisplay = result.humanFactors.join(', ');
+
+                // Отображение человеческого фактора в таблице (иконки)
+                let humanIcons = '';
+                if (hasHumanFactors) {
+                    const icons = {
+                        '😰 Психология': '😰',
+                        '😩 Усталость': '😩',
+                        '👨‍⚖️ Судья': '👨‍⚖️',
+                        '🌧️ Погода': '🌧️',
+                        '🔥 Мотивация': '🔥',
+                        '⚔️ Дерби': '⚔️'
+                    };
+                    humanIcons = result.humanFactors.map(f => icons[f] || '🧠').join(' ');
+                }
+
+                tableHtml += `
+                    <tr class="${rowClass} ${valueClass} ${humanClass}">
+                        <td><strong>${m.home}</strong> vs <strong>${m.away}</strong> ${isHighProb ? '🚀' : ''} ${isValue ? '💰' : ''}</td>
+                        <td style="text-align:center;font-weight:700;font-size:15px;">${m.homeScore}:${m.awayScore}</td>
+                        <td style="text-align:center;">${m.minute}'</td>
+                        <td style="text-align:center;">${statusBadge}</td>
+                        <td style="text-align:center;">
+                            <input class="input-mini" type="number" value="${m.substitutions || 0}" 
+                                   min="0" max="12" 
+                                   onchange="updateMatchField(${m.id}, 'substitutions', this.value)" />
+                        </td>
+                        <td style="text-align:center;">
+                            <input class="input-mini" type="number" value="${m.offsides || 0}" 
+                                   min="0" max="20" 
+                                   onchange="updateMatchField(${m.id}, 'offsides', this.value)" />
+                        </td>
+                        <td style="text-align:center;">
+                            <input class="input-mini wide" type="number" value="${m.shotsOnTarget || 0}" 
+                                   min="0" max="30" 
+                                   onchange="updateMatchField(${m.id}, 'shotsOnTarget', this.value)" />
+                        </td>
+                        <td style="text-align:center;">
+                            <input class="input-mini kef" type="number" value="${m.kef || ''}" 
+                                   min="1" max="10" step="0.05" 
+                                   placeholder="кэф"
+                                   onchange="updateMatchField(${m.id}, 'kef', this.value)" />
+                        </td>
+                        <td style="text-align:center;font-size:14px;">${humanIcons}</td>
+                        <td style="text-align:center;">
+                            ${result.prob}%
+                            <div class="prob-bar">
+                                <div class="prob-fill ${probFill}" style="width:${result.prob}%;"></div>
+                            </div>
+                            ${result.baseProb ? '<div style="font-size:8px;color:#484f58;">база: '+result.baseProb+'%</div>' : ''}
+                        </td>
+                        <td style="text-align:center;font-weight:600;" class="${evColor}">${evDisplay}</td>
+                        <td style="text-align:center;">
+                            <span class="badge-status ${decisionClass}">${decision}</span>
+                        </td>
+                        <td style="text-align:center;font-size:10px;color:#f0883e;">${warningDisplay}</td>
+                    </tr>
+                `;
+
+                if (liveIds.has(m.id)) {
+                    const card = `
+                        <div class="match-card">
+                            <div class="teams">
+                                <span>${m.home}</span>
+                                <span>${m.away}</span>
+                            </div>
+                            <div class="score">
+                                ${m.homeScore} : ${m.awayScore}
+                                <span style="font-size:12px;color:#8b949e;font-weight:400;">${m.minute}'</span>
+                            </div>
+                            <div class="mini-stats">
+                                <span>🔄 ${m.substitutions||0}</span>
+                                <span>🚩 ${m.offsides||0}</span>
+                                <span>🎯 ${m.shotsOnTarget||0}</span>
+                                <span>${m.kef > 0 ? '💲'+m.kef.toFixed(2) : ''}</span>
+                                <span style="font-weight:600;${result.prob>=70?'color:#3fb950;':''}">${result.prob}%</span>
+                                ${result.isValue ? '<span style="color:#f0883e;">💰 EV+</span>' : ''}
+                                ${hasHumanFactors ? '<span style="color:#8b5cf6;">🧠</span>' : ''}
+                                <span class="badge-status ${decisionClass}">${result.willGoal ? '⚡ ГОЛ' : '🛑 СУХАРЬ'}</span>
+                            </div>
+                            ${result.warning ? '<div style="font-size:9px;color:#f0883e;text-align:center;margin-top:2px;">'+result.warning+'</div>' : ''}
+                            ${hasHumanFactors ? '<div style="font-size:8px;color:#8b5cf6;text-align:center;margin-top:1px;">🧠 '+humanDisplay+'</div>' : ''}
+                        </div>
+                    `;
+
+                    if (result.willGoal) {
+                        greenHtml += card;
+                        greenCount++;
+                    } else {
+                        redHtml += card;
+                        redCount++;
+                    }
+
+                    if (result.isValue) {
+                        valueCount++;
+                        valueMatches.push({ match: m, result: result });
+                    }
+                }
+            }
+
+            if (tableHtml === '') {
+                tableHtml =
+                `<tr><td colspan="13" style="text-align:center;color:#484f58;padding:30px 0;">Нет матчей на сегодня</td></tr>`;
+            }
+
+            tbody.innerHTML = tableHtml;
+            redContainer.innerHTML = redHtml || `<div class="empty">Нет живых матчей под «сухарь»</div>`;
+            greenContainer.innerHTML = greenHtml || `<div class="empty">Нет живых матчей под «гол»</div>`;
+
+            document.getElementById('matchCount').textContent = matches.length;
+            document.getElementById('greenCount').textContent = greenCount;
+            document.getElementById('redCount').textContent = redCount;
+            document.getElementById('valueCount').textContent = valueCount;
+
+            const titleGreen = document.querySelector('.block-green .block-title');
+            if (greenCount > 0) {
+                titleGreen.style.animation = 'pulse 1.5s infinite';
+            } else {
+                titleGreen.style.animation = 'none';
+            }
+
+            renderTop3(valueMatches);
+            renderStats();
+            renderValueTable(valueMatches);
+        }
+
+        // ========================================
+        // ТОП-3
+        // ========================================
+        function renderTop3(valueMatches) {
+            const container = document.getElementById('top3Container');
+            if (valueMatches.length === 0) {
+                container.innerHTML = `<div class="empty" style="grid-column:1/-1;">Нет матчей с положительным EV</div>`;
+                return;
+            }
+
+            const sorted = [...valueMatches].sort((a, b) => b.result.ev - a.result.ev).slice(0, 3);
+            const medals = ['🥇', '🥈', '🥉'];
+            const classes = ['gold', 'silver', 'bronze'];
+
+            let html = '';
+            sorted.forEach((item, idx) => {
+                const m = item.match;
+                const r = item.result;
+                const humanStr = r.humanFactors ? r.humanFactors.join(', ') : '';
+                html += `
+                    <div class="top3-card ${classes[idx] || ''}">
+                        <div class="place">${medals[idx] || '#'+(idx+1)}</div>
+                        <div class="teams">${m.home} vs ${m.away}</div>
+                        <div class="info">${m.homeScore}:${m.awayScore} · ${m.minute}'</div>
+                        <div class="prob">${r.prob}%</div>
+                        <div class="kef">💲 ${m.kef ? m.kef.toFixed(2) : '—'}</div>
+                        <div class="ev positive">EV: +${r.evPercent}%</div>
+                        <div style="font-size:11px;color:#8b949e;margin-top:4px;">
+                            🔄${m.substitutions||0} 🚩${m.offsides||0} 🎯${m.shotsOnTarget||0}
+                            ${r.warning ? '<br><span style="color:#f0883e;">'+r.warning+'</span>' : ''}
+                            ${humanStr ? '<br><span style="color:#8b5cf6;">🧠 '+humanStr+'</span>' : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // ========================================
+        // ТАБЛИЦА EV
+        // ========================================
+        function renderValueTable(valueMatches) {
+            const tbody = document.getElementById('valueTableBody');
+            if (valueMatches.length === 0) {
+                tbody.innerHTML =
+                `<tr><td colspan="8" style="text-align:center;color:#484f58;padding:16px 0;">Нет матчей с EV > 0</td></tr>`;
+                return;
+            }
+
+            const sorted = [...valueMatches].sort((a, b) => b.result.ev - a.result.ev);
+            let html = '';
+            sorted.forEach(item => {
+                const m = item.match;
+                const r = item.result;
+                const humanStr = r.humanFactors ? r.humanFactors.join(', ') : '';
+                html += `
+                    <tr>
+                        <td><strong>${m.home}</strong> vs <strong>${m.away}</strong></td>
+                        <td>${m.homeScore}:${m.awayScore}</td>
+                        <td>${m.minute}'</td>
+                        <td>${r.prob}%</td>
+                        <td>${m.kef ? m.kef.toFixed(2) : '—'}</td>
+                        <td style="color:#3fb950;font-weight:600;">+${r.evPercent}%</td>
+                        <td><span class="badge-status badge-green">⚡ ГОЛ</span></td>
+                        <td style="font-size:10px;color:#8b5cf6;">${humanStr}</td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        // ========================================
+        // СТАТИСТИКА
+        // ========================================
+        function renderStats() {
+            const total = history.length;
+            let hits = 0,
+                misses = 0;
+            let totalEv = 0;
+            let evCount = 0;
+            let humanHits = 0,
+                humanTotal = 0;
+            const teamGoals = {};
+            const dailyAccuracy = {};
+            const errors = [];
+
+            for (const h of history) {
+                const isHit = h.predicted === 'ГОЛ' && h.actual === 'ГОЛ';
+                const isMiss = h.predicted === 'ГОЛ' && h.actual === 'НЕТ';
+                if (isHit) hits++;
+                if (isMiss) misses++;
+
+                // С учётом человеческого фактора
+                if (h.humanFactors) {
+                    humanTotal++;
+                    if (h.predicted === h.actual) humanHits++;
+                }
+
+                if (isMiss) {
+                    errors.push({
+                        match: h.home + ' vs ' + h.away,
+                        reason: h.warning || 'Неизвестная причина',
+                        shots: h.shotsOnTarget,
+                        offsides: h.offsides,
+                        subs: h.substitutions
+                    });
+                }
+
+                if (h.ev !== 0) {
+                    totalEv += h.ev;
+                    evCount++;
+                }
+
+                if (h.actual === 'ГОЛ') {
+                    teamGoals[h.home] = (teamGoals[h.home] || 0) + 1;
+                    teamGoals[h.away] = (teamGoals[h.away] || 0) + 1;
+                }
+
+                const day = h.timestamp?.split(',')[0] || 'сегодня';
+                if (!dailyAccuracy[day]) dailyAccuracy[day] = { total: 0, correct: 0 };
+                dailyAccuracy[day].total++;
+                if (h.predicted === h.actual) dailyAccuracy[day].correct++;
+            }
+
+            document.getElementById('totalTracked').textContent = total;
+            document.getElementById('hits').textContent = hits;
+            document.getElementById('misses').textContent = misses;
+
+            const accTotal = total > 0 ? Math.round((hits / (hits + misses)) * 100) : 0;
+            document.getElementById('accuracyTotal').textContent = accTotal + '%';
+
+            const acc7d = getAccuracy7d();
+            document.getElementById('accuracy7dDetail').textContent = acc7d.accuracy + '% (' + acc7d.correct + '/' + acc7d
+                .total + ')';
+
+            const accHuman = humanTotal > 0 ? Math.round((humanHits / humanTotal) * 100) : 0;
+            document.getElementById('accuracyHuman').textContent = accHuman + '% (' + humanHits + '/' + humanTotal + ')';
+
+            const avgEv = evCount > 0 ? Math.round((totalEv / evCount) * 100) : 0;
+            document.getElementById('avgEv').textContent = (avgEv > 0 ? '+' : '') + avgEv + '%';
+
+            const sorted = Object.entries(teamGoals).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const topHtml = sorted.length > 0 ?
+                sorted.map(([team, count]) => `
+                    <div class="stat-item">
+                        <span>${team}</span>
+                        <span class="stat-value stat-gold">${count} ⚽</span>
+                    </div>
+                `).join('') :
+                '<div class="empty">Нет данных</div>';
+            document.getElementById('topTeams').innerHTML = topHtml;
+
+            renderErrorAnalysis(errors);
+            renderProbChart(history);
+            renderTrendChart(dailyAccuracy);
+
+            const historyBody = document.getElementById('historyBody');
+            if (history.length === 0) {
+                historyBody.innerHTML =
+                    `<tr><td colspan="12" style="text-align:center;color:#484f58;padding:16px 0;">История пуста</td></tr>`;
+            } else {
+                const rows = history.slice().reverse().slice(0, 30).map(h => `
+                    <tr>
+                        <td><strong>${h.home}</strong> vs <strong>${h.away}</strong></td>
+                        <td>${h.homeScore}:${h.awayScore}</td>
+                        <td>${h.minute}'</td>
+                        <td>${h.substitutions}</td>
+                        <td>${h.offsides}</td>
+                        <td>${h.shotsOnTarget}</td>
+                        <td>${h.kef > 0 ? h.kef.toFixed(2) : '—'}</td>
+                        <td>${h.ev !== 0 ? (h.ev > 0 ? '+' : '') + h.ev + '%' : '—'}</td>
+                        <td style="font-size:11px;color:#8b5cf6;">${h.humanFactors || ''}</td>
+                        <td><span class="badge-status ${h.predicted === 'ГОЛ' ? 'badge-green' : 'badge-red'}">${h.predicted}</span></td>
+                        <td><span class="${h.predicted === h.actual ? 'hit' : 'miss'}">${h.actual} ${h.predicted === h.actual ? '✅' : '❌'}</span></td>
+                        <td style="font-size:10px;color:#f0883e;">${h.warning || ''}</td>
+                    </tr>
+                `).join('');
+                historyBody.innerHTML = rows;
+            }
+        }
+
+        // ========================================
+        // АНАЛИЗ ОШИБОК
+        // ========================================
+        function renderErrorAnalysis(errors) {
+            const container = document.getElementById('errorList');
+            if (errors.length === 0) {
+                container.innerHTML = '<div class="empty">✅ Ошибок нет! Формула работает отлично.</div>';
+                return;
+            }
+
+            const reasons = {};
+            for (const e of errors) {
+                const key = e.reason || 'Неизвестно';
+                reasons[key] = (reasons[key] || 0) + 1;
+            }
+
+            let html = '';
+            for (const [reason, count] of Object.entries(reasons)) {
+                html += `
+                    <div class="error-item">
+                        <span>${reason}</span>
+                        <span style="color:#ff6b6b;">${count} раз</span>
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="error-item" style="margin-top:8px;border-top:1px solid #21262d;padding-top:8px;">
+                    <span style="color:#8b949e;">Всего ошибок:</span>
+                    <span style="color:#ff6b6b;font-weight:700;">${errors.length}</span>
+                </div>
+                <div class="error-item">
+                    <span style="color:#8b949e;font-size:11px;">💡 Совет: Добавляйте человеческий фактор для повышения точности</span>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // ========================================
+        // ГРАФИКИ
+        // ========================================
+        function renderProbChart(historyData) {
+            const container = document.getElementById('probChart');
+            if (historyData.length === 0) {
+                container.innerHTML = '<div class="empty">Нет данных</div>';
+                return;
+            }
+
+            const ranges = { '0-20%': 0, '21-40%': 0, '41-60%': 0, '61-80%': 0, '81-100%': 0 };
+            const probMap = {
+                '0-20%': [0, 20],
+                '21-40%': [21, 40],
+                '41-60%': [41, 60],
+                '61-80%': [61, 80],
+                '81-100%': [81, 100]
+            };
+
+            for (const h of historyData) {
+                const prob = h.finalProb || (h.predicted === 'ГОЛ' ? 70 : 30);
+                for (const [key, [min, max]] of Object.entries(probMap)) {
+                    if (prob >= min && prob <= max) {
+                        ranges[key]++;
+                        break;
+                    }
+                }
+            }
+
+            const maxVal = Math.max(...Object.values(ranges), 1);
+            let html = '';
+            for (const [label, count] of Object.entries(ranges)) {
+                const pct = Math.round((count / maxVal) * 100);
+                html += `
+                    <div class="chart-bar-wrap">
+                        <span class="chart-bar-label">${label}</span>
+                        <div class="chart-bar-track">
+                            <div class="chart-bar-fill" style="width:${pct}%;"></div>
+                        </div>
+                        <span class="chart-bar-value">${count}</span>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        function renderTrendChart(dailyData) {
+            const container = document.getElementById('trendChart');
+            const days = Object.keys(dailyData);
+            if (days.length === 0) {
+                container.innerHTML = '<div class="empty">Нет данных</div>';
+                return;
+            }
+
+            let html = '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">';
+            for (const day of days) {
+                const data = dailyData[day];
+                const acc = Math.round((data.correct / data.total) * 100);
+                const height = Math.max(20, acc);
+                html += `
+                    <div style="display:flex;flex-direction:column;align-items:center;flex:1;min-width:40px;">
+                        <div style="width:100%;height:${height}px;background:linear-gradient(180deg,#3fb950,#f0883e);border-radius:4px 4px 0 0;min-height:10px;"></div>
+                        <span style="font-size:9px;color:#8b949e;margin-top:2px;">${day}</span>
+                        <span style="font-size:10px;font-weight:600;color:#e6edf3;">${acc}%</span>
+                        <span style="font-size:8px;color:#484f58;">${data.correct}/${data.total}</span>
+                    </div>
+                `;
+            }
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // ========================================
+        // ОЧИСТКА
+        // ========================================
+        function clearHistory() {
+            if (confirm('Очистить всю историю?')) {
+                history = [];
+                for (const m of matches) {
+                    m._logged = false;
+                }
+                saveData();
+                render();
+            }
+        }
+
+        // ========================================
+        // ЧАСЫ
+        // ========================================
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = now.toLocaleTimeString('ru-RU');
+        }
+
+        // ========================================
+        // ВКЛАДКИ
+        // ========================================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById(this.dataset.tab).classList.add('active');
+            });
+        });
+
+        // ========================================
+        // АВТООБНОВЛЕНИЕ
+        // ========================================
+        setInterval(() => {
+            fetchAndMerge();
+        }, 30000);
+
+        // ========================================
+        // ЗАПУСК
+        // ========================================
+        loadSaved();
+        fetchAndMerge();
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
+
+</body>
+</html>
